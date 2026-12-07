@@ -1,6 +1,6 @@
 # Setup questions
 
-Source: "Flutter Bootstrap Questions v7". Ask with this wording. ★ = recommended option; put it first.
+Ask with this wording. ★ = recommended option; put it first.
 
 ## Q1. App display name
 - **Ask:** What's your app's name? (what users see under the icon)
@@ -86,3 +86,18 @@ Source: "Flutter Bootstrap Questions v7". Ask with this wording. ★ = recommend
 - **Options:** Init + GitHub remote ★ · Init + GitLab remote · Init + Bitbucket remote · Init, local only · Don't init
 - **When:** always
 - **Follow-up for a remote:** repository name (default: project name), private ★ or public, and owner/workspace if not the user's own account.
+
+## Q16. Project location
+- **Ask:** Where should the project folder be created?
+- **Options:** Current folder ★ (show the real path in the label, e.g. `/Users/you/workspace/my_app`) · Pick a folder in a dialog · Type a path (maps to "Other")
+- **When:** always. Skip if the user already named a location in their request.
+- **Dialog:** opens the OS's own folder picker and waits for the user. Only works when Claude runs on the user's desktop (not over SSH, in the cloud or in a container).
+  - macOS: `osascript -e 'POSIX path of (choose folder with prompt "Choose where to create <name>")'`. Cancel exits with error -128: ask again.
+  - Linux: `zenity --file-selection --directory --title "Choose where to create <name>"` if `zenity` is installed.
+  - Windows: `powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; if ($d.ShowDialog() -eq 'OK') { $d.SelectedPath }"`
+  - If the command fails, isn't available or returns nothing, say so and ask for a typed path.
+- **Validate** the chosen parent folder:
+  - Expand `~` and make the path absolute.
+  - It must exist and be writable. If it doesn't exist, ask before creating it (`mkdir -p`).
+  - `<location>/<Q2>` must not exist yet. If it does, ask for another location or project name.
+  - If `git -C <location> rev-parse --show-toplevel` succeeds, the folder is inside an existing git repo: warn that Q15 would nest a repo inside it, and ask whether to continue or pick another folder.

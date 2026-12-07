@@ -1,6 +1,6 @@
 # Applying the answers
 
-Run everything from the new project root (`./<project_name>`) except step 2. Placeholders: `<name>` = project name (Q2), `<App Name>` = display name (Q1), `<android_id>` = Q4, `<ios_id>` = Q5, `<suffix>` = Q6 (empty when "No suffix").
+Run everything from the new project root (`<location>/<name>`) except step 2. Placeholders: `<location>` = absolute parent folder (Q16), `<name>` = project name (Q2), `<App Name>` = display name (Q1), `<android_id>` = Q4, `<ios_id>` = Q5, `<suffix>` = Q6 (empty when "No suffix").
 
 Read each generated file before editing it. Flutter templates change between versions, so match what is really there and don't paste these snippets blindly. For example, recent Flutter generates `import 'package:material_ui/material_ui.dart';` in `main.dart` instead of `package:flutter/material.dart`. Keep whatever import the project already uses.
 
@@ -25,8 +25,9 @@ Pick `--org`:
 ```bash
 flutter create --org <org> --project-name <name> \
   --platforms <android,ios,web,windows,macos,linux subset> \
-  [--description "<description>"] [--empty] <name>
+  [--description "<description>"] [--empty] "<location>/<name>"
 ```
+- Pass the absolute path (quoted, it may contain spaces), then `cd` into it for every later step.
 - `--empty` for "Empty main.dart only". It creates no `test/` folder. "Keep counter demo" keeps `test/widget_test.dart`.
 - Description "Leave blank for now": leave out `--description`, then set `description: ""` in `pubspec.yaml` and empty the `<meta name="description">` content in `web/index.html` if web is selected. List it as a TODO at the end.
 
