@@ -23,6 +23,8 @@ Skills for [Claude Code](https://claude.com/claude-code).
 | [flutter-privacy-policy](flutter-privacy-policy/SKILL.md) | Privacy policy checked against the code, and the iOS privacy manifest |
 | [flutter-fastlane](flutter-fastlane/SKILL.md) | Upload to Play and TestFlight, and sync store metadata from the repo |
 | [flutter-ci](flutter-ci/SKILL.md) | GitHub Actions: analyze and test on PRs, signed builds on tags |
+| [flutter-store-aso](flutter-store-aso/SKILL.md) | Store title, keywords, description and screenshot captions for search and installs, plus listing experiments |
+| [flutter-web-landing](flutter-web-landing/SKILL.md) | App website on GitHub Pages: landing, privacy and support pages, and deep link files |
 
 ### Quality
 
