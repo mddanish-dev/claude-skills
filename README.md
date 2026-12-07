@@ -2,6 +2,12 @@
 
 Skills for [Claude Code](https://claude.com/claude-code).
 
+### Project setup
+
+| Skill | What it does |
+|---|---|
+| [flutter-project-setup](flutter-project-setup/SKILL.md) | New Flutter app from a fixed question list: IDs and debug suffix, name, icon, splash, l10n, force update, FVM/Puro, launch configs and git |
+
 ### App identity
 
 | Skill | What it does |
