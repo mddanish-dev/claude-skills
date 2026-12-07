@@ -26,6 +26,7 @@ Skills for [Claude Code](https://claude.com/claude-code).
 | [flutter-store-aso](flutter-store-aso/SKILL.md) | Store title, keywords, description and screenshot captions for search and installs, plus listing experiments |
 | [store-listing-policy-check](store-listing-policy-check/SKILL.md) | Check listing text and images for rejection reasons and claims the code doesn't support |
 | [store-listing-sync](store-listing-sync/SKILL.md) | One listing source: generate fastlane metadata and find drift across listing, website, policy and app text |
+| [store-reviews-reply](store-reviews-reply/SKILL.md) | Draft review replies checked against the code, sort feedback into issues, and follow up when fixes ship |
 | [flutter-web-landing](flutter-web-landing/SKILL.md) | App website on GitHub Pages: landing, privacy and support pages, and deep link files |
 
 ### Quality
