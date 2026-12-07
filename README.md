@@ -44,6 +44,7 @@ Skills for [Claude Code](https://claude.com/claude-code).
 | [flutter-deep-links](flutter-deep-links/SKILL.md) | Android App Links, iOS Universal Links and custom schemes, routed to screens |
 | [flutter-in-app-review](flutter-in-app-review/SKILL.md) | A rating prompt at the right moment, within store rules |
 | [flutter-home-widget](flutter-home-widget/SKILL.md) | Android and iOS home screen widgets fed from Dart with home_widget |
+| [flutter-feature-flags](flutter-feature-flags/SKILL.md) | Compile-time, local and remote flags for hiding work, gradual rollouts and kill switches |
 
 ## Install
 
