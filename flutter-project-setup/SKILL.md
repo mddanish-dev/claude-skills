@@ -68,7 +68,7 @@ Notes:
 Show one summary table (topic → answer) with the derived values filled in:
 - the project name made from Q1
 - the project folder: the full absolute path `<location>/<project_name>` from Q2. Stop if it already exists and ask for another location.
-- per flavor: Android ID, iOS ID and display name, with the production flavor marked (or the single Android / iOS ID for "No flavors")
+- per flavor: Android ID, iOS ID and display name, with the production flavor marked (for "No flavors": the Android and iOS release IDs, and the debug/profile IDs with `.debug`)
 - the Flutter version that will be pinned (`flutter --version`)
 
 Ask "Create the project with these settings?" and wait for yes. Let them change any answer here.
@@ -95,7 +95,7 @@ Use the pinned SDK for every command after step 5 (`fvm flutter …` / `fvm dart
 
 Report:
 - where the project is and how to run it (`cd <location>/<project_name> && flutter run` with the full path, or the `fvm`/`puro` form)
-- the final IDs and names per flavor
+- the final IDs and names per flavor (for "No flavors": release ID, and debug/profile ID with `.debug`)
 - with flavors: every Android build now needs `--flavor` (plain `flutter run` fails on Android), e.g. `flutter run --flavor dev`, `flutter build appbundle --flavor <prod>`, `flutter build ipa --flavor <prod>`; and the Podfile lines from `add_ios_flavors.py` if it printed them
 - what's still a placeholder and needs action later: icon, splash, description, translations, and a `com.example` ID (Google Play rejects it; use `flutter-bundle-id` to change it before publishing)
 - anything skipped or that failed, with the reason

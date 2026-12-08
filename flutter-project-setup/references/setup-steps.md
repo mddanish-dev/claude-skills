@@ -38,6 +38,17 @@ If `<android_id>` isn't already `<org>.<name>`:
 1. Set both `namespace` and `defaultConfig.applicationId` to `<android_id>`. In a brand-new project, keeping them equal costs nothing.
 2. Move `MainActivity.kt` from `android/app/src/main/kotlin/<org path>/<name>/` to `android/app/src/main/kotlin/<android_id with / for .>/`, change its `package` line, and delete the empty old folders.
 
+**No flavors:** add a `.debug` suffix for debug and profile builds, so a dev build installs next to the store app. In `buildTypes`, next to the existing `release` block:
+```kotlin
+debug {
+    applicationIdSuffix = ".debug"
+}
+getByName("profile") {   // the Flutter Gradle plugin creates this build type
+    applicationIdSuffix = ".debug"
+}
+```
+Groovy: `debug { applicationIdSuffix ".debug" }` and `profile { applicationIdSuffix ".debug" }`. If Gradle reports that `profile` doesn't exist, use `create("profile") { initWith(getByName("debug")); applicationIdSuffix = ".debug" }` instead.
+
 **Flavors** (skip for "No flavors"). In `android { … }`, after `defaultConfig`, add one block per flavor:
 ```kotlin
 flavorDimensions += "env"
@@ -54,15 +65,16 @@ productFlavors {
 }
 ```
 Groovy: `flavorDimensions "env"` and `productFlavors { dev { dimension "env"; applicationIdSuffix ".dev"; manifestPlaceholders = [appName: "My App Dev"] } … }`.
-- No `applicationIdSuffix` for `<prod>`. Don't add one to `buildTypes` either: debug and release of a flavor share its ID.
+- No `applicationIdSuffix` for `<prod>`. With flavors, don't add the `.debug` suffix to `buildTypes`: debug and release of a flavor share its ID.
 - Write the `appName` value as the plain name: the manifest merger escapes `&` `<` `'` `"` itself, so don't XML-escape them. Only escape for the source language: in Kotlin `"` → `\"`, `$` → `\$`, `\` → `\\`; in Groovy use double quotes the same way.
 - Set `android:label="${appName}"` in `AndroidManifest.xml` (step 4).
 
 ### iOS
+No flavors:
 ```bash
-python3 -I "$SKILL/scripts/set_ios_bundle_id.py" ios/Runner.xcodeproj/project.pbxproj <ios_id>
+python3 -I "$SKILL/scripts/set_ios_bundle_id.py" ios/Runner.xcodeproj/project.pbxproj <ios_id> .debug
 ```
-It sets every Runner config to `<ios_id>` and RunnerTests to `<ios_id>.RunnerTests`, then prints each change. Check the printout shows Debug, Release and Profile for Runner.
+It sets Runner Debug and Profile to `<ios_id>.debug`, Release to `<ios_id>`, and RunnerTests to `<ios_id>.RunnerTests`, then prints each change. With flavors, run the same command without `.debug`, so every Runner config gets `<ios_id>`. Check the printout shows Debug, Release and Profile for Runner.
 
 **Flavors** (skip for "No flavors"). Then run, with one `--flavor` per flavor and `""` as `<prod>`'s suffix:
 ```bash
@@ -74,7 +86,7 @@ It copies Debug/Release/Profile into `Debug-<flavor>`, `Release-<flavor>`, `Prof
 - Check: `plutil -lint ios/Runner.xcodeproj/project.pbxproj` passes, and `xcodebuild -list -project ios/Runner.xcodeproj` shows every `<Config>-<flavor>` and a scheme per flavor.
 
 ### macOS (if selected)
-Set `PRODUCT_BUNDLE_IDENTIFIER` in `macos/Runner/Configs/AppInfo.xcconfig` to `<ios_id>`. If iOS isn't selected, use `<android_id>` with `_` replaced by `-`. Then run `set_ios_bundle_id.py` on `macos/Runner.xcodeproj/project.pbxproj` with the same ID to fix the RunnerTests IDs. Flavors cover Android and iOS only, so macOS (like web, Windows and Linux) is a single build with the prod ID and name.
+Set `PRODUCT_BUNDLE_IDENTIFIER` in `macos/Runner/Configs/AppInfo.xcconfig` to `<ios_id>`. If iOS isn't selected, use `<android_id>` with `_` replaced by `-`. Then run `set_ios_bundle_id.py` on `macos/Runner.xcodeproj/project.pbxproj` with the same ID and no suffix to fix the RunnerTests IDs. Flavors cover Android and iOS only, so macOS (like web, Windows and Linux) is a single build with the prod ID and name.
 
 ## 4. Display name
 
@@ -251,7 +263,7 @@ dart format .
 flutter analyze
 flutter test        # only if test/ exists
 ```
-Fix errors before going on. Info-level deprecation hints inside the generated `lib/l10n/app_localizations.dart` come from Flutter's own generator: leave them, and don't edit the generated file. If Android is selected and the user agrees to wait a few minutes, `flutter build apk --debug` (with flavors: `flutter build apk --debug --flavor <flavor>`, one flavor is enough) confirms the Gradle edits.
+Fix errors before going on. Info-level deprecation hints inside the generated `lib/l10n/app_localizations.dart` come from Flutter's own generator: leave them, and don't edit the generated file. If Android is selected and the user agrees to wait a few minutes, `flutter build apk --debug` (without flavors, check the APK's ID ends in `.debug`; with flavors: `flutter build apk --debug --flavor <flavor>`, one flavor is enough) confirms the Gradle edits.
 
 ## 11. Git
 

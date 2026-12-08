@@ -50,10 +50,11 @@ Read this whole file once before the first question, and don't read it again. As
 - **Ask:** **Which build flavors should the app have?**
 - **Options:** dev + staging + prod ★ · dev + prod · No flavors · Other (type the names, e.g. `dev, qa, prod`)
 - **Helper text:** Each flavor installs as its own app, e.g. `com.yourcompany.myapp.dev` named "My App Dev"; prod keeps `com.yourcompany.myapp`. Use their real ID and app name.
+  - "No flavors" description: "One build. Debug and profile builds get a `.debug` suffix (`com.yourcompany.myapp.debug`) so they install next to the store app." Use their real ID.
 - **When:** only if Android or iOS is selected; otherwise skip and record "n/a". Flavors are set up for Android and iOS only; web and desktop keep a single build.
 - **Rules:** `validate.py flavors "<names>"`: 2 to 5 comma-separated names, each a lowercase letter then `a-z 0-9`, no duplicates, not `main`, `debug`, `release`, `profile` or `runner`, not starting with `test` or `androidtest`, and not a Dart keyword (each name becomes a Dart enum value).
 - **Follow-up (Other only):** the production flavor is the one named `prod` or `production`. If none or both are there, ask in chat: **Which flavor is the store (production) build?**
-- **Derived, not asked:** the production flavor gets no ID suffix and the plain app name. Every other flavor gets the suffix `.<flavor>` and the name `<App Name> <Flavor>` (`My App Dev`). Show these in the summary, where the user can change them.
+- **Derived, not asked:** the production flavor gets no ID suffix and the plain app name. Every other flavor gets the suffix `.<flavor>` and the name `<App Name> <Flavor>` (`My App Dev`). Show these in the summary, where the user can change them. With "No flavors", debug and profile builds get the suffix `.debug` on Android and iOS, and release keeps the plain ID; the display name is the same for all three.
 
 ## Q7. Description
 - **Ask:** **What's the one-line description?**
