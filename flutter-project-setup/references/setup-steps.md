@@ -1,6 +1,6 @@
 # Applying the answers
 
-Run everything from the new project root (`<location>/<name>`) except step 2. Placeholders: `<location>` = absolute parent folder (Q14), `<name>` = project name (made from Q1, see SKILL.md), `<App Name>` = display name (Q1), `<android_id>` = Q3, `<ios_id>` = Q4. Flavors (Q5): `<flavor>` = each flavor name, `<prod>` = the production flavor, `<flavor_suffix>` = `.<flavor>` (empty for `<prod>`), `<Flavor Name>` = the flavor's display name (`<App Name> Dev`; `<App Name>` for `<prod>`), all as confirmed in the summary.
+Run everything from the new project root (`<location>/<name>`) except step 2. Placeholders: `<location>` = absolute parent folder (Q2), `<name>` = project name (made from Q1, see SKILL.md), `<App Name>` = display name (Q1), `<android_id>` = Q4, `<ios_id>` = Q5. Flavors (Q6): `<flavor>` = each flavor name, `<prod>` = the production flavor, `<flavor_suffix>` = `.<flavor>` (empty for `<prod>`), as confirmed in the summary.
 
 Read each generated file before editing it. Flutter templates change between versions, so match what is really there and don't paste these snippets blindly. For example, recent Flutter generates `import 'package:material_ui/material_ui.dart';` in `main.dart` instead of `package:flutter/material.dart`. Keep whatever import the project already uses.
 
@@ -91,7 +91,7 @@ Find leftovers with `grep -rn '"<name>"' android/app/src/main ios/Runner web mac
 
 ### Flavor in Dart (skip for "No flavors")
 
-Create `lib/flavor.dart`, with the enum values in the order of Q5:
+Create `lib/flavor.dart`, with the enum values in the order of Q6:
 ```dart
 import 'package:flutter/services.dart' show appFlavor;
 
@@ -127,7 +127,7 @@ From here on run `fvm flutter …` / `fvm dart …` or `puro flutter …` / `pur
 
 ## 6. Localization
 
-Do this even for "English only (ready for more)": the point is that adding a language later is just a new ARB file.
+Do this even for "English only": the point is that adding a language later is just a new ARB file.
 
 ```bash
 flutter pub add flutter_localizations --sdk=flutter
@@ -209,7 +209,7 @@ Copy the logo to `assets/splash/logo.png` first, then run `dart run flutter_nati
 
 Which configs to make:
 - **No flavors:** `debug`, `profile`, `release`.
-- **Flavors:** every flavor gets `debug` and `release`; only `<prod>` also gets `profile` (measure performance on the build you ship). Order them by flavor, then debug → profile → release: the non-prod flavors in Q5's order, then `<prod>` last. The first config is VS Code's F5 default, so it is the first non-prod flavor in debug.
+- **Flavors:** every flavor gets `debug` and `release`; only `<prod>` also gets `profile` (measure performance on the build you ship). Order them by flavor, then debug → profile → release: the non-prod flavors in Q6's order, then `<prod>` last. The first config is VS Code's F5 default, so it is the first non-prod flavor in debug.
 
 For dev + staging + prod that is 7 configs: `dev · debug`, `dev · release`, `staging · debug`, `staging · release`, `prod · debug`, `prod · profile`, `prod · release`.
 

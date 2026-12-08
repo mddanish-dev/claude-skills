@@ -1,6 +1,6 @@
 ---
 name: flutter-project-setup
-description: Bootstrap a new Flutter app from scratch by asking a fixed set of setup questions (app name, platforms, Android package name, iOS Bundle ID, build flavors, description, starter code, app icon, splash screen, languages, Flutter version pinning, editor launch configs, git, project location) and then creating and configuring the project to match the answers. Use when the user wants to create, start, scaffold, bootstrap or set up a new Flutter project or app. Not for changing an existing project's settings one at a time.
+description: Bootstrap a new Flutter app from scratch by asking a fixed set of setup questions (app name, project location, platforms, Android package name, iOS Bundle ID, build flavors, description, starter code, app icon, splash screen, languages, Flutter version pinning, editor launch configs, git) and then creating and configuring the project to match the answers. Use when the user wants to create, start, scaffold, bootstrap or set up a new Flutter project or app. Not for changing an existing project's settings one at a time.
 ---
 
 # Flutter project setup
@@ -23,33 +23,33 @@ Ask in this order. Earlier answers decide later questions.
 |---|---|---|---|
 | 1 | chat message, plain text | Q1 App name | always |
 | — | Bash | `validate.py suggest-project "<Q1>"` gives the project name (see Notes) | |
-| 2 | AskUserQuestion, multi-select | Q2 Platforms: `Android · iOS · Web · Desktop` | always |
-| 3 | AskUserQuestion, multi-select | Desktop OSes: `Windows · macOS · Linux` | Desktop picked |
-| 4 | chat message | Q3 Android package name, then `validate.py android` | Android picked |
-| 5 | AskUserQuestion, or chat message | Q4 iOS Bundle ID, then `validate.py ios` if typed | iOS picked |
-| 6 | AskUserQuestion | Q5 Build flavors, then `validate.py flavors` if typed | Android or iOS picked |
-| 6a | chat message | Flavor names, then `validate.py flavors` | "Other" picked without names |
-| 6b | chat message | Which flavor is production (see Q5) | typed names have no single `prod`/`production` |
-| 7 | AskUserQuestion | Q6 Description | always |
-| 8 | AskUserQuestion | Q7 Starter code | always |
-| 9 | AskUserQuestion | Q8 App icon | always |
-| 10 | chat message | Icon file path, then the 1024×1024 PNG check | they have an icon and didn't type the path |
-| 11 | AskUserQuestion | Q9 Splash screen | always |
-| 12 | chat message | Brand color `#RRGGBB` | splash uses a brand color |
-| 13 | AskUserQuestion | Logo path: `Use the app icon file ★ · Type a path` | "Logo on brand color" |
-| 14 | AskUserQuestion | Q10 Localization | always |
-| 15 | chat message | Language codes and which one is the template | "Other" picked without codes |
-| 16 | AskUserQuestion | Q11 Version pinning | always |
-| 17 | AskUserQuestion | Q12 Editor configs (option description depends on Q5) | always |
-| 18 | AskUserQuestion | Q13 Git: `Init + remote ★ · Init, local only · Don't init` | always |
-| 19 | AskUserQuestion | Git host: `GitHub ★ · GitLab · Bitbucket` | "Init + remote" |
-| 20 | AskUserQuestion | Repo visibility: `Private ★ · Public` | "Init + remote" |
-| 21 | chat message | Repo owner/workspace, if not their own account | the user says it isn't theirs |
-| 22 | AskUserQuestion | Q14 Project location, then the dialog and the Q14 checks | always |
+| 2 | AskUserQuestion | Q2 Project location, then the dialog and the Q2 checks | always |
+| 3 | AskUserQuestion, multi-select | Q3 Platforms: `Android · iOS · Web · Desktop` | always |
+| 4 | AskUserQuestion, multi-select | Desktop OSes: `Windows · macOS · Linux` | Desktop picked |
+| 5 | chat message | Q4 Android package name, then `validate.py android` | Android picked |
+| 6 | AskUserQuestion, or chat message | Q5 iOS Bundle ID, then `validate.py ios` if typed | iOS picked |
+| 7 | AskUserQuestion | Q6 Build flavors, then `validate.py flavors` if typed | Android or iOS picked |
+| 7a | chat message | Flavor names, then `validate.py flavors` | "Other" picked without names |
+| 7b | chat message | Which flavor is production (see Q6) | typed names have no single `prod`/`production` |
+| 8 | AskUserQuestion | Q7 Description | always |
+| 9 | AskUserQuestion | Q8 Starter code | always |
+| 10 | AskUserQuestion | Q9 App icon | always |
+| 11 | chat message | Icon file path, then the 1024×1024 PNG check | they have an icon and didn't type the path |
+| 12 | AskUserQuestion | Q10 Splash screen | always |
+| 13 | chat message | Brand color `#RRGGBB` | splash uses a brand color |
+| 14 | AskUserQuestion | Logo path: `Use the app icon file ★ · Type a path` | "Logo on brand color" |
+| 15 | AskUserQuestion | Q11 Localization | always |
+| 16 | chat message | Language codes and which one is the template | "Other" picked without codes |
+| 17 | AskUserQuestion | Q12 Version pinning | always |
+| 18 | AskUserQuestion | Q13 Editor configs (option description depends on Q6) | always |
+| 19 | AskUserQuestion | Q14 Git: `Init + remote ★ · Init, local only · Don't init` | always |
+| 20 | AskUserQuestion | Git host: `GitHub ★ · GitLab · Bitbucket` | "Init + remote" |
+| 21 | AskUserQuestion | Repo visibility: `Private ★ · Public` | "Init + remote" |
+| 22 | chat message | Repo owner/workspace, if not their own account | the user says it isn't theirs |
 
 Rules for asking:
 - Skip a question when its condition isn't met or the user already answered it in their request. Record that answer and say so in the summary.
-- Put the ★ option first and add " (Recommended)" to its label. The tool adds "Other" itself, where the user can type their own value. Map every "type it" option (description, custom flavor names, typed path) to Other, so the typed value comes back with the answer. If a question would be left with fewer than 2 options, keep the "type it" option as a real option with the description "You'll type it next". When it is picked, the very next question is a plain chat message asking for the value (Q4: "**Type your iOS Bundle ID.**"), so the user's reply box is the text field. Do the same whenever a "type it" option comes back without any text.
+- Put the ★ option first and add " (Recommended)" to its label. The tool adds "Other" itself, where the user can type their own value. Map every "type it" option (description, custom flavor names, typed path) to Other, so the typed value comes back with the answer. If a question would be left with fewer than 2 options, keep the "type it" option as a real option with the description "You'll type it next". When it is picked, the very next question is a plain chat message asking for the value (Q5: "**Type your iOS Bundle ID.**"), so the user's reply box is the text field. Do the same whenever a "type it" option comes back without any text.
 - Ask every question word for word as its **Ask** line in `references/questions.md` gives it, with the main sentence in bold and any helper text kept as-is. Don't rephrase it or add extra words.
 - Write nothing between questions: no recap of the answer and no comment on it. Go straight to the next question. The summary comes once, at Confirm.
 - Validate each typed answer as soon as it comes in, before asking the next question. If it fails, ask the same question again with the printed reason. Identifiers use `python3 -I "$SKILL/scripts/validate.py" <kind> "<value>"`. The icon must be a 1024×1024 PNG (`sips -g pixelWidth -g pixelHeight <file>` on macOS, or Python). Colors must be `#RRGGBB`.
@@ -58,16 +58,16 @@ Rules for asking:
 Notes:
 - **Project name** (the Dart package name and folder name) isn't asked. Make it from the app name the way Flutter expects it, in snake_case: `validate.py suggest-project "<Q1>"` (e.g. `My App` → `my_app`). Show it in the summary, where the user can still change it. If they do, check the new name with `validate.py project`.
 - **Platforms** has 6 options, more than AskUserQuestion allows, so Desktop is one option there and the desktop OSes are asked next.
-- **Git** has 5 options, so it is split into Q13, the host and the visibility.
-- **iOS Bundle ID** is asked with options only when "Same as Android" applies (see Q4); otherwise ask it as a chat message.
-- **Build flavors** only apply to Android and iOS. If neither is selected, skip Q5 and record "n/a". Each flavor's ID suffix and display name aren't asked: they are derived (see Q5) and shown in the summary.
-- **Project location** offers exactly two options, "Pick a folder in a dialog" and "Type a path", with no ★. Never add an option holding a path (current folder, this session's working directory, workspace, home). "Pick a folder in a dialog" opens the OS folder picker right away (see Q14 in `references/questions.md`); if the dialog can't open or is cancelled, ask for a typed path. Run the Q14 checks on whatever path comes back.
+- **Git** has 5 options, so it is split into Q14, the host and the visibility.
+- **iOS Bundle ID** is asked with options only when "Same as Android" applies (see Q5); otherwise ask it as a chat message.
+- **Build flavors** only apply to Android and iOS. If neither is selected, skip Q6 and record "n/a". Each flavor's ID suffix and display name aren't asked: they are derived (see Q6) and shown in the summary.
+- **Project location** offers exactly two options, "Pick a folder in a dialog" and "Type a path", with no ★. Never add an option holding a path (current folder, this session's working directory, workspace, home). "Pick a folder in a dialog" opens the OS folder picker right away (see Q2 in `references/questions.md`); if the dialog can't open or is cancelled, ask for a typed path. Run the Q2 checks on whatever path comes back.
 
 ## Confirm
 
 Show one summary table (topic → answer) with the derived values filled in:
 - the project name made from Q1
-- the project folder: the full absolute path `<location>/<project_name>` from Q14. Stop if it already exists and ask for another location.
+- the project folder: the full absolute path `<location>/<project_name>` from Q2. Stop if it already exists and ask for another location.
 - per flavor: Android ID, iOS ID and display name, with the production flavor marked (or the single Android / iOS ID for "No flavors")
 - the Flutter version that will be pinned (`flutter --version`)
 
