@@ -12,6 +12,7 @@ Exit code 0 = valid (prints OK), 1 = invalid (prints the reason).
 """
 import re
 import sys
+import unicodedata
 
 DART_RESERVED = {
     "abstract", "as", "assert", "async", "await", "base", "break", "case", "catch",
@@ -39,7 +40,9 @@ JAVA_RESERVED = {
 
 
 def suggest_project(name: str) -> str:
-    s = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+    # Turn accented letters into plain ones (é -> e, ü -> u) before dropping the rest.
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
+    s = re.sub(r"[^a-z0-9]+", "_", plain.lower()).strip("_")
     s = re.sub(r"_+", "_", s)
     if not s:
         s = "app"

@@ -1,6 +1,6 @@
 # Applying the answers
 
-Run everything from the new project root (`<location>/<name>`) except step 2. Placeholders: `<location>` = absolute parent folder (Q16), `<name>` = project name (Q2), `<App Name>` = display name (Q1), `<android_id>` = Q4, `<ios_id>` = Q5, `<suffix>` = Q6 (empty when "No suffix").
+Run everything from the new project root (`<location>/<name>`) except step 2. Placeholders: `<location>` = absolute parent folder (Q14), `<name>` = project name (made from Q1, see SKILL.md), `<App Name>` = display name (Q1), `<android_id>` = Q3, `<ios_id>` = Q4, `<suffix>` = Q5 (empty when "No suffix").
 
 Read each generated file before editing it. Flutter templates change between versions, so match what is really there and don't paste these snippets blindly. For example, recent Flutter generates `import 'package:material_ui/material_ui.dart';` in `main.dart` instead of `package:flutter/material.dart`. Keep whatever import the project already uses.
 
@@ -13,7 +13,7 @@ puro --version     # only if Puro was chosen
 git --version      # unless "Don't init"
 gh auth status     # only for a GitHub remote; glab auth status for GitLab
 ```
-Missing tool: give the install command (`brew install fvm`, see puro.dev for Puro, `brew install gh` / `glab`) and ask before running it. A missing `gh`/`glab` is not a blocker: fall back to a remote URL the user pastes (step 12).
+Missing tool: give the install command (`brew install fvm`, see puro.dev for Puro, `brew install gh` / `glab`) and ask before running it. A missing `gh`/`glab` is not a blocker: fall back to a remote URL the user pastes (step 11).
 
 ## 2. Create the project
 
@@ -124,11 +124,7 @@ flutter pub add intl:any
 - iOS: add `CFBundleLocalizations` (array of the language codes) to `ios/Runner/Info.plist`.
 - Arabic (RTL): Flutter mirrors layouts automatically for `ar`. Tell the user to prefer `EdgeInsetsDirectional`, `AlignmentDirectional` and `start`/`end` over left/right from now on.
 
-## 7. Force update
-
-If "Add minimum-version check stub" was picked, follow `force-update.md`.
-
-## 8. App icon
+## 7. App icon
 
 **Placeholder:** keep Flutter's default icons. List "replace app icon" as a TODO.
 
@@ -152,7 +148,7 @@ flutter_launcher_icons:
 ```
 Run `dart run flutter_launcher_icons`. Warn that Android adaptive icons crop to the middle ~66%, so a full-bleed artwork used as the foreground gets its edges cut. Suggest a padded foreground version if the logo touches the edges.
 
-## 9. Splash screen
+## 8. Splash screen
 
 **Placeholder:** change nothing (Flutter's default plain launch screen). List it as a TODO.
 
@@ -174,7 +170,7 @@ flutter_native_splash:
 ```
 Copy the logo to `assets/splash/logo.png` first, then run `dart run flutter_native_splash:create`. Tell the user that Android 12+ always shows an icon in the middle of the splash. With "Brand color only" that icon is the launcher icon, which is a system rule.
 
-## 10. Editor launch configs
+## 9. Editor launch configs
 
 **VS Code**: `.vscode/launch.json`
 ```json
@@ -200,7 +196,7 @@ Copy the logo to `assets/splash/logo.png` first, then run `dart run flutter_nati
 ```
 Make the same for `--profile` and `--release`. Check that `.gitignore` doesn't exclude `.vscode/` or `.run/`. Flutter's template only comments `.vscode/` out.
 
-## 11. Verify
+## 10. Verify
 
 ```bash
 flutter pub get
@@ -210,7 +206,7 @@ flutter test        # only if test/ exists
 ```
 Fix errors before going on. Info-level deprecation hints inside the generated `lib/l10n/app_localizations.dart` come from Flutter's own generator: leave them, and don't edit the generated file. If Android is selected and the user agrees to wait a few minutes, `flutter build apk --debug` confirms the Gradle edits.
 
-## 12. Git
+## 11. Git
 
 Skip for "Don't init".
 
