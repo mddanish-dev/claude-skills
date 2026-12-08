@@ -1,6 +1,6 @@
 ---
 name: flutter-project-setup
-description: Bootstrap a new Flutter app from scratch by asking a fixed set of setup questions (app name, platforms, Android package name, iOS Bundle ID, debug suffix, description, starter code, app icon, splash screen, languages, Flutter version pinning, editor launch configs, git, project location) and then creating and configuring the project to match the answers. Use when the user wants to create, start, scaffold, bootstrap or set up a new Flutter project or app. Not for changing an existing project's settings one at a time.
+description: Bootstrap a new Flutter app from scratch by asking a fixed set of setup questions (app name, platforms, Android package name, iOS Bundle ID, build flavors, description, starter code, app icon, splash screen, languages, Flutter version pinning, editor launch configs, git, project location) and then creating and configuring the project to match the answers. Use when the user wants to create, start, scaffold, bootstrap or set up a new Flutter project or app. Not for changing an existing project's settings one at a time.
 ---
 
 # Flutter project setup
@@ -9,7 +9,7 @@ Two phases: **ask everything first**, then **build the project in one go**. Don'
 
 - `references/questions.md` has every question: exact wording, options, recommended (★) answer, when to ask it, and validation rules. Read the whole file once, in a single read, before asking anything. Don't re-read it between questions.
 - `references/setup-steps.md` says how to apply each answer. Read it before phase 2.
-- `scripts/validate.py` checks the typed identifiers. `scripts/set_ios_bundle_id.py` sets the iOS bundle IDs per build configuration.
+- `scripts/validate.py` checks the typed identifiers. `scripts/set_ios_bundle_id.py` sets the iOS bundle IDs, and `scripts/add_ios_flavors.py` adds the iOS flavor configurations and schemes.
 
 `$SKILL` below means this skill's folder.
 
@@ -27,7 +27,9 @@ Ask in this order. Earlier answers decide later questions.
 | 3 | AskUserQuestion, multi-select | Desktop OSes: `Windows · macOS · Linux` | Desktop picked |
 | 4 | chat message | Q3 Android package name, then `validate.py android` | Android picked |
 | 5 | AskUserQuestion, or chat message | Q4 iOS Bundle ID, then `validate.py ios` if typed | iOS picked |
-| 6 | AskUserQuestion | Q5 Debug suffix, then `validate.py suffix` if typed | Android or iOS picked |
+| 6 | AskUserQuestion | Q5 Build flavors, then `validate.py flavors` if typed | Android or iOS picked |
+| 6a | chat message | Flavor names, then `validate.py flavors` | "Other" picked without names |
+| 6b | chat message | Which flavor is production (see Q5) | typed names have no single `prod`/`production` |
 | 7 | AskUserQuestion | Q6 Description | always |
 | 8 | AskUserQuestion | Q7 Starter code | always |
 | 9 | AskUserQuestion | Q8 App icon | always |
@@ -38,7 +40,7 @@ Ask in this order. Earlier answers decide later questions.
 | 14 | AskUserQuestion | Q10 Localization | always |
 | 15 | chat message | Language codes and which one is the template | "Other" picked without codes |
 | 16 | AskUserQuestion | Q11 Version pinning | always |
-| 17 | AskUserQuestion | Q12 Editor configs | always |
+| 17 | AskUserQuestion | Q12 Editor configs (option description depends on Q5) | always |
 | 18 | AskUserQuestion | Q13 Git: `Init + remote ★ · Init, local only · Don't init` | always |
 | 19 | AskUserQuestion | Git host: `GitHub ★ · GitLab · Bitbucket` | "Init + remote" |
 | 20 | AskUserQuestion | Repo visibility: `Private ★ · Public` | "Init + remote" |
@@ -47,7 +49,7 @@ Ask in this order. Earlier answers decide later questions.
 
 Rules for asking:
 - Skip a question when its condition isn't met or the user already answered it in their request. Record that answer and say so in the summary.
-- Put the ★ option first and add " (Recommended)" to its label. The tool adds "Other" itself, where the user can type their own value. Map every "type it" option (description, custom suffix, typed path) to Other, so the typed value comes back with the answer. If a question would be left with fewer than 2 options, keep the "type it" option as a real option with the description "You'll type it next". When it is picked, the very next question is a plain chat message asking for the value (Q4: "**Type your iOS Bundle ID.**"), so the user's reply box is the text field. Do the same whenever a "type it" option comes back without any text.
+- Put the ★ option first and add " (Recommended)" to its label. The tool adds "Other" itself, where the user can type their own value. Map every "type it" option (description, custom flavor names, typed path) to Other, so the typed value comes back with the answer. If a question would be left with fewer than 2 options, keep the "type it" option as a real option with the description "You'll type it next". When it is picked, the very next question is a plain chat message asking for the value (Q4: "**Type your iOS Bundle ID.**"), so the user's reply box is the text field. Do the same whenever a "type it" option comes back without any text.
 - Ask every question word for word as its **Ask** line in `references/questions.md` gives it, with the main sentence in bold and any helper text kept as-is. Don't rephrase it or add extra words.
 - Write nothing between questions: no recap of the answer and no comment on it. Go straight to the next question. The summary comes once, at Confirm.
 - Validate each typed answer as soon as it comes in, before asking the next question. If it fails, ask the same question again with the printed reason. Identifiers use `python3 -I "$SKILL/scripts/validate.py" <kind> "<value>"`. The icon must be a 1024×1024 PNG (`sips -g pixelWidth -g pixelHeight <file>` on macOS, or Python). Colors must be `#RRGGBB`.
@@ -58,7 +60,7 @@ Notes:
 - **Platforms** has 6 options, more than AskUserQuestion allows, so Desktop is one option there and the desktop OSes are asked next.
 - **Git** has 5 options, so it is split into Q13, the host and the visibility.
 - **iOS Bundle ID** is asked with options only when "Same as Android" applies (see Q4); otherwise ask it as a chat message.
-- **Debug suffix** only affects Android and iOS. If neither is selected, skip it and record "n/a".
+- **Build flavors** only apply to Android and iOS. If neither is selected, skip Q5 and record "n/a". Each flavor's ID suffix and display name aren't asked: they are derived (see Q5) and shown in the summary.
 - **Project location** offers exactly two options, "Pick a folder in a dialog" and "Type a path", with no ★. Never add an option holding a path (current folder, this session's working directory, workspace, home). "Pick a folder in a dialog" opens the OS folder picker right away (see Q14 in `references/questions.md`); if the dialog can't open or is cancelled, ask for a typed path. Run the Q14 checks on whatever path comes back.
 
 ## Confirm
@@ -66,7 +68,7 @@ Notes:
 Show one summary table (topic → answer) with the derived values filled in:
 - the project name made from Q1
 - the project folder: the full absolute path `<location>/<project_name>` from Q14. Stop if it already exists and ask for another location.
-- Android release / debug IDs, iOS release / debug IDs
+- per flavor: Android ID, iOS ID and display name, with the production flavor marked (or the single Android / iOS ID for "No flavors")
 - the Flutter version that will be pinned (`flutter --version`)
 
 Ask "Create the project with these settings?" and wait for yes. Let them change any answer here.
@@ -77,8 +79,8 @@ Follow `references/setup-steps.md` in this order. Each step is skipped when its 
 
 1. Check tools: `flutter`, plus `fvm`/`puro` if chosen, plus `git`. If a tool is missing, tell the user how to install it and ask before installing anything.
 2. `flutter create` at `<location>/<project_name>` with the platforms, org, project name, description and `--empty` if chosen.
-3. Android package name, iOS Bundle ID and debug suffix.
-4. App display name on every selected platform.
+3. Android package name, iOS Bundle ID and flavors.
+4. App display name on every selected platform, and `lib/flavor.dart`.
 5. Flutter version pinning (FVM or Puro).
 6. Localization.
 7. App icon.
@@ -93,8 +95,9 @@ Use the pinned SDK for every command after step 5 (`fvm flutter …` / `fvm dart
 
 Report:
 - where the project is and how to run it (`cd <location>/<project_name> && flutter run` with the full path, or the `fvm`/`puro` form)
-- the final IDs per build type
+- the final IDs and names per flavor
+- with flavors: every Android build now needs `--flavor` (plain `flutter run` fails on Android), e.g. `flutter run --flavor dev`, `flutter build appbundle --flavor <prod>`, `flutter build ipa --flavor <prod>`; and the Podfile lines from `add_ios_flavors.py` if it printed them
 - what's still a placeholder and needs action later: icon, splash, description, translations
 - anything skipped or that failed, with the reason
 
-If related skills are installed (`flutter-app-icon`, `flutter-l10n`, `flutter-flavors`, `flutter-release-signing`, `flutter-ci`), mention the next one that fits, for example release signing before the first store build.
+If related skills are installed (`flutter-app-icon`, `flutter-l10n`, `flutter-flavors`, `flutter-release-signing`, `flutter-ci`), mention the next one that fits, for example release signing before the first store build, or `flutter-flavors` for a separate Firebase project or icon per flavor.

@@ -25,12 +25,14 @@ Read this whole file once before the first question, and don't read it again. As
 - **When:** only if iOS is selected
 - **Rules:** only `A-Z a-z 0-9 - .`, no underscores (`validate.py ios`)
 
-## Q5. Debug suffix (debug + profile)
-- **Ask:** **Add a `.debug` suffix to the Android package name and iOS Bundle ID for debug and profile builds?**
-- **Options:** Yes, use `.debug` ★ · Use a different suffix (type it, e.g. `.dev`) · No suffix
-- **Helper text:** e.g. `com.yourcompany.myapp.debug`, using their real ID
-- **When:** always per the sheet; skip with "n/a" if neither Android nor iOS is selected
-- **Rules:** starts with a dot, then a letter, then only `a-z 0-9` (`validate.py suffix`)
+## Q5. Build flavors
+- **Ask:** **Which build flavors should the app have?**
+- **Options:** dev + staging + prod ★ · dev + prod · No flavors · Other (type the names, e.g. `dev, qa, prod`)
+- **Helper text:** Each flavor installs as its own app, e.g. `com.yourcompany.myapp.dev` named "My App Dev"; prod keeps `com.yourcompany.myapp`. Use their real ID and app name.
+- **When:** only if Android or iOS is selected; otherwise skip and record "n/a". Flavors are set up for Android and iOS only; web and desktop keep a single build.
+- **Rules:** `validate.py flavors "<names>"`: 2 to 5 comma-separated names, each a lowercase letter then `a-z 0-9`, no duplicates, not `main`, `debug`, `release`, `profile` or `runner`, not starting with `test` or `androidtest`, and not a Dart keyword (each name becomes a Dart enum value).
+- **Follow-up (Other only):** the production flavor is the one named `prod` or `production`. If none or both are there, ask in chat: **Which flavor is the store (production) build?**
+- **Derived, not asked:** the production flavor gets no ID suffix and the plain app name. Every other flavor gets the suffix `.<flavor>` and the name `<App Name> <Flavor>` (`My App Dev`). Show these in the summary, where the user can change them.
 
 ## Q6. Description
 - **Ask:** **What's the one-line description?**
@@ -67,7 +69,8 @@ Read this whole file once before the first question, and don't read it again. As
 
 ## Q12. Editor launch configs
 - **Ask:** **Which editor launch configs?**
-- **Options:** VS Code (debug, profile, release) ★ · Android Studio run configs · Both · None
+- **Options:** VS Code ★ · Android Studio run configs · Both · None
+  - The VS Code option's description says what gets made, based on Q5. With flavors: "debug + release per flavor, profile for prod". Without flavors (or "n/a"): "debug, profile, release". The Android Studio option gets the same set.
 - **When:** always
 
 ## Q13. Git

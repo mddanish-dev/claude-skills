@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Set PRODUCT_BUNDLE_IDENTIFIER per build configuration in an Xcode project.
+"""Set PRODUCT_BUNDLE_IDENTIFIER in every build configuration of an Xcode project.
 
 Usage:
-  set_ios_bundle_id.py <project.pbxproj> <bundle_id> [debug_suffix]
+  set_ios_bundle_id.py <project.pbxproj> <bundle_id>
 
-Runner target:   Debug and Profile -> <bundle_id><debug_suffix>, Release -> <bundle_id>
-RunnerTests:     every config       -> <bundle_id>.RunnerTests
+Runner target:   every config -> <bundle_id>
+RunnerTests:     every config -> <bundle_id>.RunnerTests
 Works for ios/Runner.xcodeproj and macos/Runner.xcodeproj. Prints what it changed.
+Run it before add_ios_flavors.py, which copies these configs per flavor.
 """
 import re
 import sys
 
 
 def main() -> int:
-    if len(sys.argv) not in (3, 4):
+    if len(sys.argv) != 3:
         print(__doc__)
         return 2
     path, bundle_id = sys.argv[1], sys.argv[2]
-    suffix = sys.argv[3] if len(sys.argv) == 4 else ""
 
     text = open(path, encoding="utf-8").read()
 
@@ -37,12 +37,7 @@ def main() -> int:
         if not idm:
             return block  # project-level config, no bundle id
         old = idm.group(3)
-        if old.endswith(".RunnerTests"):
-            new = f"{bundle_id}.RunnerTests"
-        elif name in ("Debug", "Profile"):
-            new = bundle_id + suffix
-        else:
-            new = bundle_id
+        new = f"{bundle_id}.RunnerTests" if old.endswith(".RunnerTests") else bundle_id
         changes.append((name, old, new))
         return block[: idm.start()] + f"{idm.group(1)}{new};" + block[idm.end():]
 

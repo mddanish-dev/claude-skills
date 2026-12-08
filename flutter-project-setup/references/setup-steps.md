@@ -1,6 +1,6 @@
 # Applying the answers
 
-Run everything from the new project root (`<location>/<name>`) except step 2. Placeholders: `<location>` = absolute parent folder (Q14), `<name>` = project name (made from Q1, see SKILL.md), `<App Name>` = display name (Q1), `<android_id>` = Q3, `<ios_id>` = Q4, `<suffix>` = Q5 (empty when "No suffix").
+Run everything from the new project root (`<location>/<name>`) except step 2. Placeholders: `<location>` = absolute parent folder (Q14), `<name>` = project name (made from Q1, see SKILL.md), `<App Name>` = display name (Q1), `<android_id>` = Q3, `<ios_id>` = Q4. Flavors (Q5): `<flavor>` = each flavor name, `<prod>` = the production flavor, `<flavor_suffix>` = `.<flavor>` (empty for `<prod>`), `<Flavor Name>` = the flavor's display name (`<App Name> Dev`; `<App Name>` for `<prod>`), all as confirmed in the summary.
 
 Read each generated file before editing it. Flutter templates change between versions, so match what is really there and don't paste these snippets blindly. For example, recent Flutter generates `import 'package:material_ui/material_ui.dart';` in `main.dart` instead of `package:flutter/material.dart`. Keep whatever import the project already uses.
 
@@ -31,45 +31,80 @@ flutter create --org <org> --project-name <name> \
 - `--empty` for "Empty main.dart only". It creates no `test/` folder. "Keep counter demo" keeps `test/widget_test.dart`.
 - Description "Leave blank for now": leave out `--description`, then set `description: ""` in `pubspec.yaml` and empty the `<meta name="description">` content in `web/index.html` if web is selected. List it as a TODO at the end.
 
-## 3. IDs
+## 3. IDs and flavors
 
 ### Android (`android/app/build.gradle.kts`, or `build.gradle` in older templates)
 If `<android_id>` isn't already `<org>.<name>`:
 1. Set both `namespace` and `defaultConfig.applicationId` to `<android_id>`. In a brand-new project, keeping them equal costs nothing.
 2. Move `MainActivity.kt` from `android/app/src/main/kotlin/<org path>/<name>/` to `android/app/src/main/kotlin/<android_id with / for .>/`, change its `package` line, and delete the empty old folders.
 
-Debug suffix: add to `buildTypes`, next to the existing `release` block:
+**Flavors** (skip for "No flavors"). In `android { … }`, after `defaultConfig`, add one block per flavor:
 ```kotlin
-debug {
-    applicationIdSuffix = "<suffix>"
-}
-getByName("profile") {   // the Flutter Gradle plugin creates this build type
-    applicationIdSuffix = "<suffix>"
+flavorDimensions += "env"
+productFlavors {
+    create("dev") {
+        dimension = "env"
+        applicationIdSuffix = ".dev"
+        manifestPlaceholders["appName"] = "My App Dev"
+    }
+    create("prod") {
+        dimension = "env"
+        manifestPlaceholders["appName"] = "My App"
+    }
 }
 ```
-Groovy: `debug { applicationIdSuffix "<suffix>" }` and `profile { applicationIdSuffix "<suffix>" }`.
+Groovy: `flavorDimensions "env"` and `productFlavors { dev { dimension "env"; applicationIdSuffix ".dev"; manifestPlaceholders = [appName: "My App Dev"] } … }`.
+- No `applicationIdSuffix` for `<prod>`. Don't add one to `buildTypes` either: debug and release of a flavor share its ID.
+- Write the `appName` value as the plain name: the manifest merger escapes `&` `<` `'` `"` itself, so don't XML-escape them. Only escape for the source language: in Kotlin `"` → `\"`, `$` → `\$`, `\` → `\\`; in Groovy use double quotes the same way.
+- Set `android:label="${appName}"` in `AndroidManifest.xml` (step 4).
 
 ### iOS
 ```bash
-python3 -I "$SKILL/scripts/set_ios_bundle_id.py" ios/Runner.xcodeproj/project.pbxproj <ios_id> <suffix>
+python3 -I "$SKILL/scripts/set_ios_bundle_id.py" ios/Runner.xcodeproj/project.pbxproj <ios_id>
 ```
-It sets Runner Debug and Profile to `<ios_id><suffix>`, Release to `<ios_id>`, and RunnerTests to `<ios_id>.RunnerTests`, then prints each change. Check the printout shows all three Runner configs. Then check that `plutil -lint ios/Runner.xcodeproj/project.pbxproj` passes.
+It sets every Runner config to `<ios_id>` and RunnerTests to `<ios_id>.RunnerTests`, then prints each change. Check the printout shows Debug, Release and Profile for Runner.
+
+**Flavors** (skip for "No flavors"). Then run, with one `--flavor` per flavor and `""` as `<prod>`'s suffix:
+```bash
+python3 -I "$SKILL/scripts/add_ios_flavors.py" ios <ios_id> "<App Name>" \
+  --flavor dev .dev "<App Name> Dev" --flavor prod "" "<App Name>"
+```
+It copies Debug/Release/Profile into `Debug-<flavor>`, `Release-<flavor>`, `Profile-<flavor>` (project, Runner and RunnerTests), gives the Runner copies `<ios_id><flavor_suffix>` and an `APP_DISPLAY_NAME`, writes a shared scheme per flavor, points `CFBundleDisplayName` in `Info.plist` at `$(APP_DISPLAY_NAME)`, and patches `ios/Podfile` if there is one. The plain Debug/Release/Profile configs and the Runner scheme stay, so tools that ignore flavors still build.
+- If it says there is no Podfile yet (the usual case with Swift Package Manager), keep the printed lines: if CocoaPods creates a Podfile later, they go in its `project 'Runner', { … }` mapping. Put that in the Finish report.
+- Check: `plutil -lint ios/Runner.xcodeproj/project.pbxproj` passes, and `xcodebuild -list -project ios/Runner.xcodeproj` shows every `<Config>-<flavor>` and a scheme per flavor.
 
 ### macOS (if selected)
-Set `PRODUCT_BUNDLE_IDENTIFIER` in `macos/Runner/Configs/AppInfo.xcconfig` to `<ios_id>`. If iOS isn't selected, use `<android_id>` with `_` replaced by `-`. Then run the script on `macos/Runner.xcodeproj/project.pbxproj` with no suffix to fix the RunnerTests IDs. The sheet's suffix question covers Android and iOS only.
+Set `PRODUCT_BUNDLE_IDENTIFIER` in `macos/Runner/Configs/AppInfo.xcconfig` to `<ios_id>`. If iOS isn't selected, use `<android_id>` with `_` replaced by `-`. Then run `set_ios_bundle_id.py` on `macos/Runner.xcodeproj/project.pbxproj` with the same ID to fix the RunnerTests IDs. Flavors cover Android and iOS only, so macOS (like web, Windows and Linux) is a single build with the prod ID and name.
 
 ## 4. Display name
 
 | Platform | File | Set |
 |---|---|---|
-| Android | `android/app/src/main/AndroidManifest.xml` | `android:label="<App Name>"`. XML-escape `&` `<` `"`. If the name has an apostrophe, move it to `res/values/strings.xml` as `app_name` with `\'` and use `@string/app_name` |
-| iOS | `ios/Runner/Info.plist` | `CFBundleDisplayName` string. Leave `CFBundleName` alone |
+| Android | `android/app/src/main/AndroidManifest.xml` | With flavors: `android:label="${appName}"`; the names are set per flavor in step 3. Without flavors: `android:label="<App Name>"`. XML-escape `&` `<` `"`. If the name has an apostrophe, move it to `res/values/strings.xml` as `app_name` with `\'` and use `@string/app_name` |
+| iOS | `ios/Runner/Info.plist` | Without flavors: `CFBundleDisplayName` string. With flavors, `add_ios_flavors.py` already set it to `$(APP_DISPLAY_NAME)`. Leave `CFBundleName` alone |
 | Web | `web/index.html`, `web/manifest.json` | `<title>`, `apple-mobile-web-app-title`, manifest `name`, and `short_name` (12 chars or fewer if possible) |
 | macOS | `macos/Runner/Configs/AppInfo.xcconfig` | `PRODUCT_NAME = <App Name>` |
 | Windows | `windows/runner/main.cpp`, `windows/runner/Runner.rc` | window title in `window.Create(L"...")`. `FileDescription` and `ProductName` in the .rc file |
 | Linux | `linux/runner/my_application.cc` (path varies by version) | both window title strings |
 
 Find leftovers with `grep -rn '"<name>"' android/app/src/main ios/Runner web macos/Runner windows/runner linux 2>/dev/null`.
+
+### Flavor in Dart (skip for "No flavors")
+
+Create `lib/flavor.dart`, with the enum values in the order of Q5:
+```dart
+import 'package:flutter/services.dart' show appFlavor;
+
+enum Flavor { dev, staging, prod }
+
+/// Set by `flutter run/build --flavor <name>`. Builds without a flavor
+/// (web, desktop) count as prod.
+final Flavor flavor = Flavor.values.firstWhere(
+  (f) => f.name == appFlavor,
+  orElse: () => Flavor.prod,
+);
+```
+Use `<prod>` in `orElse`. Use the project's own `services.dart` import style if it differs. Nothing else reads it yet: it's where per-flavor API URLs and settings go.
 
 ## 5. Flutter version pinning
 
@@ -172,29 +207,41 @@ Copy the logo to `assets/splash/logo.png` first, then run `dart run flutter_nati
 
 ## 9. Editor launch configs
 
-**VS Code**: `.vscode/launch.json`
+Which configs to make:
+- **No flavors:** `debug`, `profile`, `release`.
+- **Flavors:** every flavor gets `debug` and `release`; only `<prod>` also gets `profile` (measure performance on the build you ship). Order them by flavor, then debug → profile → release: the non-prod flavors in Q5's order, then `<prod>` last. The first config is VS Code's F5 default, so it is the first non-prod flavor in debug.
+
+For dev + staging + prod that is 7 configs: `dev · debug`, `dev · release`, `staging · debug`, `staging · release`, `prod · debug`, `prod · profile`, `prod · release`.
+
+**VS Code**: `.vscode/launch.json`, every config on `lib/main.dart`. With flavors, name each `<flavor> · <mode>` and pass the flavor in `args`:
 ```json
 {
   "version": "0.2.0",
   "configurations": [
-    { "name": "<App Name> (debug)",   "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "debug" },
-    { "name": "<App Name> (profile)", "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "profile" },
-    { "name": "<App Name> (release)", "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "release" }
+    { "name": "dev · debug",    "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "debug",   "args": ["--flavor", "dev"] },
+    { "name": "dev · release",  "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "release", "args": ["--flavor", "dev"] },
+    { "name": "prod · debug",   "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "debug",   "args": ["--flavor", "prod"] },
+    { "name": "prod · profile", "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "profile", "args": ["--flavor", "prod"] },
+    { "name": "prod · release", "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "release", "args": ["--flavor", "prod"] }
   ]
 }
 ```
+Without flavors, name them `<App Name> · debug` / `· profile` / `· release` and leave out `args`.
 
-**Android Studio**: three files in `.run/`, for example `.run/main_debug.run.xml`:
+**Android Studio**: one file per config in `.run/`, same set and names as VS Code, named `.run/<flavor>_<mode>.run.xml` (`.run/<mode>.run.xml` without flavors). For example `.run/dev_debug.run.xml`:
 ```xml
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="main (debug)" type="FlutterRunConfigurationType" factoryName="Flutter">
+  <configuration default="false" name="dev · debug" type="FlutterRunConfigurationType" factoryName="Flutter">
     <option name="additionalArgs" value="--debug" />
+    <option name="buildFlavor" value="dev" />
     <option name="filePath" value="$PROJECT_DIR$/lib/main.dart" />
     <method v="2" />
   </configuration>
 </component>
 ```
-Make the same for `--profile` and `--release`. Check that `.gitignore` doesn't exclude `.vscode/` or `.run/`. Flutter's template only comments `.vscode/` out.
+`additionalArgs` is `--debug`, `--profile` or `--release` to match the mode. Without flavors, leave out the `buildFlavor` line.
+
+Check that `.gitignore` doesn't exclude `.vscode/` or `.run/`. Flutter's template only comments `.vscode/` out.
 
 ## 10. Verify
 
@@ -204,7 +251,7 @@ dart format .
 flutter analyze
 flutter test        # only if test/ exists
 ```
-Fix errors before going on. Info-level deprecation hints inside the generated `lib/l10n/app_localizations.dart` come from Flutter's own generator: leave them, and don't edit the generated file. If Android is selected and the user agrees to wait a few minutes, `flutter build apk --debug` confirms the Gradle edits.
+Fix errors before going on. Info-level deprecation hints inside the generated `lib/l10n/app_localizations.dart` come from Flutter's own generator: leave them, and don't edit the generated file. If Android is selected and the user agrees to wait a few minutes, `flutter build apk --debug` (with flavors: `flutter build apk --debug --flavor <flavor>`, one flavor is enough) confirms the Gradle edits.
 
 ## 11. Git
 

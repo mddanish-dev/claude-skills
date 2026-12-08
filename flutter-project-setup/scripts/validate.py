@@ -6,7 +6,7 @@ Usage:
   validate.py project my_app
   validate.py android com.yourcompany.myapp
   validate.py ios com.yourcompany.myapp
-  validate.py suffix .debug
+  validate.py flavors "dev, staging, prod"
 
 Exit code 0 = valid (prints OK), 1 = invalid (prints the reason).
 """
@@ -83,14 +83,30 @@ def check_ios(v: str):
     return None
 
 
-def check_suffix(v: str):
-    if not re.fullmatch(r"\.[a-z][a-z0-9]*", v):
-        return "Must start with a dot, then a letter, then only a-z 0-9 (e.g. .debug, .dev)."
+# Gradle forbids flavors named like a source set or build type; iOS needs
+# Debug-<flavor> etc. next to the Runner scheme.
+FLAVOR_RESERVED = {"main", "debug", "release", "profile", "runner"}
+
+
+def check_flavors(v: str):
+    names = [n.strip() for n in v.split(",") if n.strip()]
+    if not 2 <= len(names) <= 5:
+        return "Give 2 to 5 flavor names separated by commas, e.g. dev, staging, prod."
+    for n in names:
+        if not re.fullmatch(r"[a-z][a-z0-9]*", n):
+            return (f"Flavor '{n}' is invalid: start with a lowercase letter and use "
+                    "only a-z 0-9.")
+        if n in FLAVOR_RESERVED or n.startswith(("test", "androidtest")):
+            return f"Flavor '{n}' clashes with a Gradle or Xcode name; pick another."
+        if n in DART_RESERVED:
+            return f"Flavor '{n}' is a Dart keyword and can't be an enum value; pick another."
+    if len(set(names)) != len(names):
+        return "Each flavor name must be different."
     return None
 
 
 CHECKS = {"project": check_project, "android": check_android,
-          "ios": check_ios, "suffix": check_suffix}
+          "ios": check_ios, "flavors": check_flavors}
 
 
 def main() -> int:
