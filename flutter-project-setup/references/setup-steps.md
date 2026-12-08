@@ -209,20 +209,20 @@ Copy the logo to `assets/splash/logo.png` first, then run `dart run flutter_nati
 
 Which configs to make:
 - **No flavors:** `debug`, `profile`, `release`.
-- **Flavors:** every flavor gets `debug` and `release`; only `<prod>` also gets `profile` (measure performance on the build you ship). Order them by flavor, then debug → profile → release: the non-prod flavors in Q6's order, then `<prod>` last. The first config is VS Code's F5 default, so it is the first non-prod flavor in debug.
+- **Flavors:** one `debug` config per flavor, plus `profile` and `release` for `<prod>` only (check performance and behaviour on the build you ship). Other flavors' release builds run from the terminal (`flutter run --flavor staging --release`). Order: the non-prod flavors in Q6's order, then `<prod>` last as debug → profile → release. The first config is VS Code's F5 default, so it is the first non-prod flavor.
 
-For dev + staging + prod that is 7 configs: `dev · debug`, `dev · release`, `staging · debug`, `staging · release`, `prod · debug`, `prod · profile`, `prod · release`.
+For dev + staging + prod that is 5 configs: `dev · debug`, `staging · debug`, `prod · debug`, `prod · profile`, `prod · release`.
 
 **VS Code**: `.vscode/launch.json`, every config on `lib/main.dart`. With flavors, name each `<flavor> · <mode>` and pass the flavor in `args`:
 ```json
 {
   "version": "0.2.0",
   "configurations": [
-    { "name": "dev · debug",    "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "debug",   "args": ["--flavor", "dev"] },
-    { "name": "dev · release",  "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "release", "args": ["--flavor", "dev"] },
-    { "name": "prod · debug",   "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "debug",   "args": ["--flavor", "prod"] },
-    { "name": "prod · profile", "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "profile", "args": ["--flavor", "prod"] },
-    { "name": "prod · release", "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "release", "args": ["--flavor", "prod"] }
+    { "name": "dev · debug",     "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "debug",   "args": ["--flavor", "dev"] },
+    { "name": "staging · debug", "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "debug",   "args": ["--flavor", "staging"] },
+    { "name": "prod · debug",    "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "debug",   "args": ["--flavor", "prod"] },
+    { "name": "prod · profile",  "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "profile", "args": ["--flavor", "prod"] },
+    { "name": "prod · release",  "request": "launch", "type": "dart", "program": "lib/main.dart", "flutterMode": "release", "args": ["--flavor", "prod"] }
   ]
 }
 ```

@@ -41,7 +41,7 @@ Ask in this order. Earlier answers decide later questions.
 | 15 | AskUserQuestion | Q11 Localization | always |
 | 16 | chat message | Language codes and which one is the template | "Other" picked without codes |
 | 17 | AskUserQuestion | Q12 Version pinning | always |
-| 18 | AskUserQuestion | Q13 Editor configs (option description depends on Q6) | always |
+| 18 | AskUserQuestion | Q13 Editor configs | always |
 | 19 | AskUserQuestion | Q14 Git: `Init + remote ★ · Init, local only · Don't init` | always |
 | 20 | AskUserQuestion | Git host: `GitHub ★ · GitLab · Bitbucket` | "Init + remote" |
 | 21 | AskUserQuestion | Repo visibility: `Private ★ · Public` | "Init + remote" |

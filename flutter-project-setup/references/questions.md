@@ -90,8 +90,8 @@ Read this whole file once before the first question, and don't read it again. As
 
 ## Q13. Editor launch configs
 - **Ask:** **Which editor launch configs?**
-- **Options:** VS Code ★ · Android Studio run configs · Both · None
-  - The VS Code option's description says what gets made, based on Q6. With flavors: "debug + release per flavor, profile for prod". Without flavors (or "n/a"): "debug, profile, release". The Android Studio option gets the same set.
+- **Options:** VS Code ★ · Android Studio · Both · None
+  - Options show their name only, with an empty description.
 - **When:** always
 
 ## Q14. Git
