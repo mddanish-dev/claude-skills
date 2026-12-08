@@ -26,7 +26,7 @@ Ask in this order. Earlier answers decide later questions.
 | 2 | AskUserQuestion | Q2 Project location, then the dialog and the Q2 checks | always |
 | 3 | AskUserQuestion, multi-select | Q3 Platforms: `Android · iOS · Web · Desktop` | always |
 | 4 | AskUserQuestion, multi-select | Desktop OSes: `Windows · macOS · Linux` | Desktop picked |
-| 5 | chat message | Q4 Android package name, then `validate.py android` | Android picked |
+| 5 | AskUserQuestion, or chat message | Q4 Android package name, then `validate.py android` if typed | Android picked |
 | 6 | AskUserQuestion, or chat message | Q5 iOS Bundle ID, then `validate.py ios` if typed | iOS picked |
 | 7 | AskUserQuestion | Q6 Build flavors, then `validate.py flavors` if typed | Android or iOS picked |
 | 7a | chat message | Flavor names, then `validate.py flavors` | "Other" picked without names |
@@ -59,7 +59,7 @@ Notes:
 - **Project name** (the Dart package name and folder name) isn't asked. Make it from the app name the way Flutter expects it, in snake_case: `validate.py suggest-project "<Q1>"` (e.g. `My App` → `my_app`). Show it in the summary, where the user can still change it. If they do, check the new name with `validate.py project`.
 - **Platforms** has 6 options, more than AskUserQuestion allows, so Desktop is one option there and the desktop OSes are asked next.
 - **Git** has 5 options, so it is split into Q14, the host and the visibility.
-- **iOS Bundle ID** is asked with options only when "Same as Android" applies (see Q5); otherwise ask it as a chat message.
+- **Android package name and iOS Bundle ID** offer Flutter's default `com.example.…` ID as an option (`validate.py suggest-ids <project_name>`), never marked ★, because Google Play rejects it. If the user picks it and later changes the project name in the summary, make the default IDs again from the new name.
 - **Build flavors** only apply to Android and iOS. If neither is selected, skip Q6 and record "n/a". Each flavor's ID suffix and display name aren't asked: they are derived (see Q6) and shown in the summary.
 - **Project location** offers exactly two options, "Pick a folder in a dialog" and "Type a path", with no ★. Never add an option holding a path (current folder, this session's working directory, workspace, home). "Pick a folder in a dialog" opens the OS folder picker right away (see Q2 in `references/questions.md`); if the dialog can't open or is cancelled, ask for a typed path. Run the Q2 checks on whatever path comes back.
 
@@ -97,7 +97,7 @@ Report:
 - where the project is and how to run it (`cd <location>/<project_name> && flutter run` with the full path, or the `fvm`/`puro` form)
 - the final IDs and names per flavor
 - with flavors: every Android build now needs `--flavor` (plain `flutter run` fails on Android), e.g. `flutter run --flavor dev`, `flutter build appbundle --flavor <prod>`, `flutter build ipa --flavor <prod>`; and the Podfile lines from `add_ios_flavors.py` if it printed them
-- what's still a placeholder and needs action later: icon, splash, description, translations
+- what's still a placeholder and needs action later: icon, splash, description, translations, and a `com.example` ID (Google Play rejects it; use `flutter-bundle-id` to change it before publishing)
 - anything skipped or that failed, with the reason
 
 If related skills are installed (`flutter-app-icon`, `flutter-l10n`, `flutter-flavors`, `flutter-release-signing`, `flutter-ci`), mention the next one that fits, for example release signing before the first store build, or `flutter-flavors` for a separate Firebase project or icon per flavor.

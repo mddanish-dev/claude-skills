@@ -3,6 +3,7 @@
 
 Usage:
   validate.py suggest-project "<App display name>"   -> prints a snake_case Dart package name
+  validate.py suggest-ids my_app                    -> prints Flutter's default com.example IDs
   validate.py project my_app
   validate.py android com.yourcompany.myapp
   validate.py ios com.yourcompany.myapp
@@ -51,6 +52,17 @@ def suggest_project(name: str) -> str:
     if s in DART_RESERVED:
         s += "_app"
     return s
+
+
+def suggest_ids(project: str) -> str:
+    """Flutter's own defaults: com.example.<project> on Android, camelCase on iOS."""
+    words = project.split("_")
+    camel = words[0] + "".join(w[:1].upper() + w[1:] for w in words[1:])
+    android, ios = f"com.example.{project}", f"com.example.{camel}"
+    return "\n".join([
+        f"android {'none' if check_android(android) else android}",
+        f"ios {'none' if check_ios(ios) else ios}",
+    ])
 
 
 def check_project(v: str):
@@ -116,6 +128,9 @@ def main() -> int:
     kind, value = sys.argv[1], sys.argv[2]
     if kind == "suggest-project":
         print(suggest_project(value))
+        return 0
+    if kind == "suggest-ids":
+        print(suggest_ids(value.strip()))
         return 0
     if kind not in CHECKS:
         print(__doc__)

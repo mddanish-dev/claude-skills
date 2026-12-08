@@ -30,13 +30,18 @@ Read this whole file once before the first question, and don't read it again. As
 
 ## Q4. Android package name
 - **Ask:** **What's your Android package name?** (e.g. `com.yourcompany.myapp`)
-- **Input:** free text. The example goes in the question only; don't offer it, or any other ID, as a suggested answer or default.
+- **Options:** Use `com.example.<project_name>` · Type my own (description: "You'll type it next"). No recommended option.
+  - The first option is Flutter's default, from `validate.py suggest-ids <project_name>` (the `android` line), with the real ID in the label. Its description: "Flutter's default. Fine for trying things out; Google Play rejects com.example, so change it before publishing." If the line says `none`, drop the option and ask as free text.
+  - Don't offer any other ready-made ID: the `com.yourcompany.myapp` example stays in the question only.
+- **Follow-up:** if "Type my own" is picked, ask straight away in chat: **Type your Android package name.** Then run `validate.py android`.
 - **When:** only if Android is selected
 
 ## Q5. iOS Bundle ID
 - **Ask:** **What's your iOS Bundle ID?**
-- **Options:** Same as Android ★ · Type a different one (description: "You'll type it next")
-  - Offer "Same as Android" only if Q4 was asked and its answer has no underscores. Otherwise ask as free text.
+- **Options:** Same as Android ★ · Use `com.example.<projectName>` · Type a different one (description: "You'll type it next")
+  - Offer "Same as Android" only if Q4 was asked and its answer has no underscores.
+  - The `com.example` option is Flutter's default, from the `ios` line of `validate.py suggest-ids <project_name>` (camelCase, e.g. `com.example.myApp`), with the real ID in the label. Its description: "Flutter's default. Fine for trying things out; change it before publishing to the App Store." Leave it out if it's identical to "Same as Android" or the line says `none`.
+  - With neither of those left, ask as free text.
 - **Follow-up:** if "Type a different one" is picked, ask straight away in chat: **Type your iOS Bundle ID.** Then run `validate.py ios`.
 - **When:** only if iOS is selected
 - **Rules:** only `A-Z a-z 0-9 - .`, no underscores (`validate.py ios`)
