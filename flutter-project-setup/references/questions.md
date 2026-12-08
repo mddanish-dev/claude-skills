@@ -39,9 +39,12 @@ Read this whole file once before the first question, and don't read it again. As
 ## Q5. iOS Bundle ID
 - **Ask:** **What's your iOS Bundle ID?**
 - **Options:** Same as Android ★ · Use `com.example.<projectName>` · Type a different one (description: "You'll type it next")
-  - Offer "Same as Android" only if Q4 was asked and its answer has no underscores.
-  - The `com.example` option is Flutter's default, from the `ios` line of `validate.py suggest-ids <project_name>` (camelCase, e.g. `com.example.myApp`), with the real ID in the label. Its description: "Flutter's default. Fine for trying things out; change it before publishing to the App Store." Leave it out if it's identical to "Same as Android" or the line says `none`.
-  - With neither of those left, ask as free text.
+  - Which ready-made option to offer depends on Q4:
+    - **Q4 answered with Flutter's default `com.example` ID:** offer only the iOS `com.example` option, with nothing marked ★: Use `com.example.<projectName>` · Type a different one.
+    - **Q4 answered with a typed ID:** offer only "Same as Android" ★, and only if that ID has no underscores: Same as Android ★ · Type a different one. Don't offer the `com.example` option.
+    - **Q4 not asked (Android not selected):** offer only the iOS `com.example` option: Use `com.example.<projectName>` · Type a different one.
+  - The `com.example` option is Flutter's default, from the `ios` line of `validate.py suggest-ids <project_name>` (camelCase, e.g. `com.example.myApp`), with the real ID in the label. Its description: "Flutter's default. Fine for trying things out; change it before publishing to the App Store." Leave it out if the line says `none`.
+  - With no ready-made option left, ask as free text.
 - **Follow-up:** if "Type a different one" is picked, ask straight away in chat: **Type your iOS Bundle ID.** Then run `validate.py ios`.
 - **When:** only if iOS is selected
 - **Rules:** only `A-Z a-z 0-9 - .`, no underscores (`validate.py ios`)
@@ -49,8 +52,7 @@ Read this whole file once before the first question, and don't read it again. As
 ## Q6. Build flavors
 - **Ask:** **Which build flavors should the app have?**
 - **Options:** dev + staging + prod ★ · dev + prod · No flavors · Other (type the names, e.g. `dev, qa, prod`)
-- **Helper text:** Each flavor installs as its own app, e.g. `com.yourcompany.myapp.dev` named "My App Dev"; prod keeps `com.yourcompany.myapp`. Use their real ID and app name.
-  - "No flavors" description: "One build. Debug and profile builds get a `.debug` suffix (`com.yourcompany.myapp.debug`) so they install next to the store app." Use their real ID.
+  - Ask only the question above, with no helper text. The "No flavors" option is just the label "No flavors", with an empty description.
 - **When:** only if Android or iOS is selected; otherwise skip and record "n/a". Flavors are set up for Android and iOS only; web and desktop keep a single build.
 - **Rules:** `validate.py flavors "<names>"`: 2 to 5 comma-separated names, each a lowercase letter then `a-z 0-9`, no duplicates, not `main`, `debug`, `release`, `profile` or `runner`, not starting with `test` or `androidtest`, and not a Dart keyword (each name becomes a Dart enum value).
 - **Follow-up (Other only):** the production flavor is the one named `prod` or `production`. If none or both are there, ask in chat: **Which flavor is the store (production) build?**
