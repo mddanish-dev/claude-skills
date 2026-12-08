@@ -7,7 +7,7 @@ description: Bootstrap a new Flutter app from scratch by asking a fixed set of s
 
 Two phases: **ask everything first**, then **build the project in one go**. Don't create files until the user has confirmed the summary.
 
-- `references/questions.md` has every question: exact wording, options, recommended (★) answer, when to ask it, and validation rules. Read the whole file once, in a single read, before asking anything. Don't re-read it between rounds.
+- `references/questions.md` has every question: exact wording, options, recommended (★) answer, when to ask it, and validation rules. Read the whole file once, in a single read, before asking anything. Don't re-read it between questions.
 - `references/setup-steps.md` says how to apply each answer. Read it before phase 2.
 - `scripts/validate.py` checks the typed identifiers. `scripts/set_ios_bundle_id.py` sets the iOS bundle IDs per build configuration.
 
@@ -15,39 +15,51 @@ Two phases: **ask everything first**, then **build the project in one go**. Don'
 
 ## Phase 1: ask
 
-Every answer you get back costs a full turn, so collect answers in batches, not one at a time. AskUserQuestion takes up to 4 questions in one call and shows them to the user **one by one**. All the answers come back together in a single turn. Use that: the user still sees one question at a time, but you only run once per round.
+Ask **one question at a time**: one question per message or per AskUserQuestion call, then wait for the answer before asking the next. Never put two questions in one AskUserQuestion call or one chat message. Follow-ups (a file path, a color, language codes) are their own questions too, asked right after the answer that needs them.
 
-Ask in these rounds. Earlier answers decide later questions, so keep this order.
+Ask in this order. Earlier answers decide later questions.
 
-| Round | How | Questions |
-|---|---|---|
-| 1 | chat message, plain text | Q1 App name only. No options and no AskUserQuestion |
-| — | one Bash call | `validate.py suggest-project "<Q1>"` gives the project name (see Notes) |
-| 2 | AskUserQuestion | Q2 Platforms, Q6 Description, Q7 Starter code |
-| 3 | one chat message, only if needed | Q3 Android package name (if Android). Q4 as free text too, if iOS is selected and "Same as Android" won't apply |
-| — | one Bash call | `validate.py android/ios` for the round 3 answers, chained with `;` |
-| 4 | AskUserQuestion | Q4 iOS Bundle ID (if "Same as Android" applies), Q5 Debug suffix (if Android or iOS), Desktop OSes (if Desktop was picked), Q8 App icon |
-| 5 | AskUserQuestion | Q9 Splash screen, Q10 Localization, Q11 Version pinning, Q12 Editor configs |
-| 6 | AskUserQuestion | Q13 Git, Q14 Project location |
-| 7 | AskUserQuestion, only if needed | Git host (GitHub ★ · GitLab · Bitbucket), repo visibility (Private ★ · Public) |
-| 8 | one chat message, only if needed | every remaining free-text detail together: icon path, logo path, brand color, language codes and template, repo owner if not their own account |
-| — | one Bash call | every remaining check: suffix, icon size, color format, Q14 location checks |
+| # | How | Question | Ask when |
+|---|---|---|---|
+| 1 | chat message, plain text | Q1 App name | always |
+| — | Bash | `validate.py suggest-project "<Q1>"` gives the project name (see Notes) | |
+| 2 | AskUserQuestion, multi-select | Q2 Platforms: `Android · iOS · Web · Desktop` | always |
+| 3 | AskUserQuestion, multi-select | Desktop OSes: `Windows · macOS · Linux` | Desktop picked |
+| 4 | chat message | Q3 Android package name, then `validate.py android` | Android picked |
+| 5 | AskUserQuestion, or chat message | Q4 iOS Bundle ID, then `validate.py ios` if typed | iOS picked |
+| 6 | AskUserQuestion | Q5 Debug suffix, then `validate.py suffix` if typed | Android or iOS picked |
+| 7 | AskUserQuestion | Q6 Description | always |
+| 8 | AskUserQuestion | Q7 Starter code | always |
+| 9 | AskUserQuestion | Q8 App icon | always |
+| 10 | chat message | Icon file path, then the 1024×1024 PNG check | they have an icon and didn't type the path |
+| 11 | AskUserQuestion | Q9 Splash screen | always |
+| 12 | chat message | Brand color `#RRGGBB` | splash uses a brand color |
+| 13 | AskUserQuestion | Logo path: `Use the app icon file ★ · Type a path` | "Logo on brand color" |
+| 14 | AskUserQuestion | Q10 Localization | always |
+| 15 | chat message | Language codes and which one is the template | "Other" picked without codes |
+| 16 | AskUserQuestion | Q11 Version pinning | always |
+| 17 | AskUserQuestion | Q12 Editor configs | always |
+| 18 | AskUserQuestion | Q13 Git: `Init + remote ★ · Init, local only · Don't init` | always |
+| 19 | AskUserQuestion | Git host: `GitHub ★ · GitLab · Bitbucket` | "Init + remote" |
+| 20 | AskUserQuestion | Repo visibility: `Private ★ · Public` | "Init + remote" |
+| 21 | chat message | Repo owner/workspace, if not their own account | the user says it isn't theirs |
+| 22 | AskUserQuestion | Q14 Project location, then the dialog and the Q14 checks | always |
 
 Rules for asking:
-- Drop a question from its round when its condition isn't met or the user already answered it in their request. Record that answer and say so in the summary. Don't move later questions up to fill the space.
-- Put the ★ option first and add " (Recommended)" to its label. The tool adds "Other" itself, where the user can type their own value. Map every "type it" option (description, custom suffix, typed path) to Other, so the typed value comes back in the same round with no follow-up turn. If a question would be left with fewer than 2 options, keep the "type it" option with the description "or type it under Other". Ask for the text in round 8 only when it was picked without any text.
-- If Q14 is "Pick a folder in a dialog", open the dialog right after round 6, before round 7.
-- Ask every question word for word as its **Ask** line in `references/questions.md` gives it, with the main sentence in bold and any helper text kept as-is. Don't rephrase it or add extra words. This applies to chat messages and to each question in an AskUserQuestion call.
-- Write nothing between rounds: no recap of the answers and no comment on them. Go straight to the next tool call. The summary comes once, at Confirm.
-- Validate answers in batches (the Bash rows above), not after each answer. If something fails, re-ask only the failing items, all in one message or one AskUserQuestion call, with the printed reason. Identifiers use `python3 -I "$SKILL/scripts/validate.py" <kind> "<value>"`. The icon must be a 1024×1024 PNG (`sips -g pixelWidth -g pixelHeight <file>` on macOS, or Python). Colors must be `#RRGGBB`.
-- Without AskUserQuestion, ask each round as one chat message with the questions numbered, lettered options, and ★ on the recommended one. The user answers the whole round in one reply.
+- Skip a question when its condition isn't met or the user already answered it in their request. Record that answer and say so in the summary.
+- Put the ★ option first and add " (Recommended)" to its label. The tool adds "Other" itself, where the user can type their own value. Map every "type it" option (description, custom suffix, typed path) to Other, so the typed value comes back with the answer. If a question would be left with fewer than 2 options, keep the "type it" option as a real option with the description "You'll type it next". When it is picked, the very next question is a plain chat message asking for the value (Q4: "**Type your iOS Bundle ID.**"), so the user's reply box is the text field. Do the same whenever a "type it" option comes back without any text.
+- Ask every question word for word as its **Ask** line in `references/questions.md` gives it, with the main sentence in bold and any helper text kept as-is. Don't rephrase it or add extra words.
+- Write nothing between questions: no recap of the answer and no comment on it. Go straight to the next question. The summary comes once, at Confirm.
+- Validate each typed answer as soon as it comes in, before asking the next question. If it fails, ask the same question again with the printed reason. Identifiers use `python3 -I "$SKILL/scripts/validate.py" <kind> "<value>"`. The icon must be a 1024×1024 PNG (`sips -g pixelWidth -g pixelHeight <file>` on macOS, or Python). Colors must be `#RRGGBB`.
+- Without AskUserQuestion, ask each question as its own chat message with lettered options and ★ on the recommended one.
 
 Notes:
 - **Project name** (the Dart package name and folder name) isn't asked. Make it from the app name the way Flutter expects it, in snake_case: `validate.py suggest-project "<Q1>"` (e.g. `My App` → `my_app`). Show it in the summary, where the user can still change it. If they do, check the new name with `validate.py project`.
-- **Platforms** has 6 options, more than AskUserQuestion allows. In round 2 ask multi-select `Android · iOS · Web · Desktop`. If Desktop is picked, ask multi-select `Windows · macOS · Linux` in round 4.
-- **Git** has 5 options. In round 6 ask `Init + remote ★ · Init, local only · Don't init`. If "Init + remote", ask the host in round 7.
+- **Platforms** has 6 options, more than AskUserQuestion allows, so Desktop is one option there and the desktop OSes are asked next.
+- **Git** has 5 options, so it is split into Q13, the host and the visibility.
+- **iOS Bundle ID** is asked with options only when "Same as Android" applies (see Q4); otherwise ask it as a chat message.
 - **Debug suffix** only affects Android and iOS. If neither is selected, skip it and record "n/a".
-- **Project location** offers exactly two options, "Pick a folder in a dialog" and "Type a path", with no ★. Never add an option holding a path (current folder, this session's working directory, workspace, home). "Pick a folder in a dialog" opens the OS folder picker (see Q14 in `references/questions.md`); if the dialog can't open or is cancelled, ask for a typed path in round 8. Run the Q14 checks on whatever path comes back.
+- **Project location** offers exactly two options, "Pick a folder in a dialog" and "Type a path", with no ★. Never add an option holding a path (current folder, this session's working directory, workspace, home). "Pick a folder in a dialog" opens the OS folder picker right away (see Q14 in `references/questions.md`); if the dialog can't open or is cancelled, ask for a typed path. Run the Q14 checks on whatever path comes back.
 
 ## Confirm
 

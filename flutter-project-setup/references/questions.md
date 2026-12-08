@@ -1,6 +1,6 @@
 # Setup questions
 
-Read this whole file once before the first question. Ask the questions in the rounds that SKILL.md sets out, several per AskUserQuestion call, without reading this file again. Ask with this wording. ★ = recommended option; put it first.
+Read this whole file once before the first question, and don't read it again. Ask the questions one at a time, in the order SKILL.md sets out, with this wording. ★ = recommended option; put it first.
 
 ## Q1. App display name
 - **Ask:** **What's your app's name?** This is the name people see under the app icon, for example `My App`.
@@ -19,8 +19,9 @@ Read this whole file once before the first question. Ask the questions in the ro
 
 ## Q4. iOS Bundle ID
 - **Ask:** **What's your iOS Bundle ID?**
-- **Options:** Same as Android ★ · Type a different one
+- **Options:** Same as Android ★ · Type a different one (description: "You'll type it next")
   - Offer "Same as Android" only if Q3 was asked and its answer has no underscores. Otherwise ask as free text.
+- **Follow-up:** if "Type a different one" is picked, ask straight away in chat: **Type your iOS Bundle ID.** Then run `validate.py ios`.
 - **When:** only if iOS is selected
 - **Rules:** only `A-Z a-z 0-9 - .`, no underscores (`validate.py ios`)
 
@@ -55,7 +56,7 @@ Read this whole file once before the first question. Ask the questions in the ro
 
 ## Q10. Localization
 - **Ask:** **Which languages?**
-- **Options:** English only (ready for more) ★ · English + Arabic (RTL) · Other (type them)
+- **Options:** English only ★ · English + Arabic (RTL) · Other (type them)
 - **When:** always
 - **Follow-up:** for Other, get the language codes (e.g. `en, fr, ur`). Confirm which one is the template (default `en`).
 
