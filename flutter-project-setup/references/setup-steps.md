@@ -29,6 +29,7 @@ flutter create --org <org> --project-name <name> \
 ```
 - Pass the absolute path (quoted, it may contain spaces), then `cd` into it for every later step.
 - `--empty` for "Empty main.dart only". It creates no `test/` folder. "Keep counter demo" keeps `test/widget_test.dart`.
+- Description "Use Flutter's default": leave out `--description`; Flutter writes "A new Flutter project." List it as a TODO at the end.
 - Description "Leave blank for now": leave out `--description`, then set `description: ""` in `pubspec.yaml` and empty the `<meta name="description">` content in `web/index.html` if web is selected. List it as a TODO at the end.
 
 ## 3. IDs and flavors

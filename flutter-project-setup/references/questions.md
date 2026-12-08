@@ -59,8 +59,10 @@ Read this whole file once before the first question, and don't read it again. As
 - **Derived, not asked:** the production flavor gets no ID suffix and the plain app name. Every other flavor gets the suffix `.<flavor>` and the name `<App Name> <Flavor>` (`My App Dev`). Show these in the summary, where the user can change them. With "No flavors", debug and profile builds get the suffix `.debug` on Android and iOS, and release keeps the plain ID; the display name is the same for all three.
 
 ## Q7. Description
-- **Ask:** **What's the one-line description?**
-- **Options:** Type a description · Leave blank for now
+- **Ask:** **What's the one-line description?** A short summary of the app (e.g. "Track your daily water intake").
+- **Options:** Use Flutter's default · Leave blank for now. No recommended option. The user types their own in "Other".
+  - "Use Flutter's default" description: "A new Flutter project."
+  - "Leave blank for now" description: "Left empty; you can add it to pubspec.yaml later."
 - **When:** always
 
 ## Q8. Starter code
